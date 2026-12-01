@@ -50,6 +50,56 @@ class EventoForm(forms.ModelForm):
 ## Actividad
 Crea ModelForm para dos modelos de la UT4 y añade restricciones específicas.
 
+
+## Fundamentos: del modelo al formulario
+
+ModelForm inspecciona los campos del modelo y genera campos de formulario compatibles. Un CharField con max_length hereda ese límite; un campo con blank=True suele convertirse en opcional. Una ForeignKey se representa normalmente mediante ModelChoiceField y una ManyToManyField mediante ModelMultipleChoiceField. El método `__str__` del modelo determina las etiquetas habituales de las opciones.
+
+```python
+formulario = EventoForm()
+```
+
+Este formulario no consulta ni modifica un registro concreto. Al recibir datos:
+
+```python
+formulario = EventoForm(request.POST)
+if formulario.is_valid():
+    evento = formulario.save()
+    print(evento.pk)
+```
+
+`save()` devuelve la instancia persistida. No es necesario construir un Evento manualmente ni copiar todos los campos. ModelForm realiza validaciones de los campos y del modelo que correspondan a los campos incluidos, incluyendo comprobaciones de unicidad y restricciones aplicables. No sustituye las restricciones de base de datos ni los permisos.
+
+### Personalización y reglas adicionales
+
+Dentro de EventoForm podemos añadir:
+
+```python
+    def clean_plazas(self):
+        plazas = self.cleaned_data["plazas"]
+        if plazas < 1:
+            raise forms.ValidationError("Debe existir al menos una plaza.")
+        return plazas
+```
+
+Si una regla debe cumplirse independientemente de la interfaz utilizada, considera declararla en el modelo y, cuando sea posible, mediante una restricción de base de datos. Recuerda que llamar a `Model.save()` directamente no ejecuta automáticamente `full_clean()`.
+
+### Complementario: formularios con distintos propósitos
+
+```python
+class EventoPrecioForm(forms.ModelForm):
+    class Meta:
+        model = Evento
+        fields = ["precio"]
+```
+
+Un formulario limitado permite editar únicamente el precio. Enumerar campos evita exponer accidentalmente campos nuevos como propietario o estado de aprobación. Sin embargo, limitar campos no equivale a comprobar que el usuario tenga permiso sobre el registro.
+
+### Actividad de comparación
+
+Implementa primero un Form con nombre, fecha y precio. Después crea un ModelForm equivalente. Compara cantidad de código, tipos de campos y proceso de guardado. Decide cuál utilizarías para buscar eventos, editar eventos y enviar un mensaje de contacto.
+
+
 ---
 
 [Inicio](README.md) · [Anterior](04-validacion.md) · [Siguiente](06-crud-csrf.md)

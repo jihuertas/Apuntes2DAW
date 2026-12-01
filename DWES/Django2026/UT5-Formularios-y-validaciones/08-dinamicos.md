@@ -69,6 +69,46 @@ Existen también ModelFormSet e InlineFormSet.
 ## Actividad
 Crea una reserva de eventos futuros con varios participantes.
 
+
+## Fundamentos: formularios dependientes de datos
+
+ModelChoiceField presenta registros de un queryset y valida que la clave enviada pertenezca a ese conjunto. Esto permite restringir opciones en función de la fecha, usuario o estado. No basta con ocultar opciones en HTML: el queryset debe ser el mismo al validar POST.
+
+```python
+# Ejemplo alternativo si Evento tiene una relación creador
+class EventoPropioForm(forms.Form):
+    evento = forms.ModelChoiceField(queryset=Evento.objects.none())
+
+    def __init__(self, *args, usuario, **kwargs):
+        super().__init__(*args, **kwargs)
+        if usuario.is_authenticated:
+            self.fields["evento"].queryset = Evento.objects.filter(creador=usuario)
+```
+
+```python
+if request.method == "POST":
+    formulario = EventoPropioForm(request.POST, usuario=request.user)
+else:
+    formulario = EventoPropioForm(usuario=request.user)
+```
+
+El argumento usuario se obtiene de la sesión, no de un campo oculto. `super().__init__()` crea los campos de la instancia; modificar `self.fields` permite personalizar un formulario sin alterar los demás.
+
+### Complementario: campos condicionales
+
+En el ejemplo de autorización, la vista debe pasar `requiere_autorizacion` tanto en GET como en POST, calculado a partir de una regla fiable. Si el formulario incluye un archivo, debe usar multipart y request.FILES. JavaScript puede mostrar u ocultar controles, pero Django decide si son obligatorios.
+
+### Ampliación: formsets
+
+Un formset gestiona varias instancias del mismo formulario en una petición. Cada campo tiene un prefijo como `form-0-nombre`. El management_form informa de cuántos formularios se envían; no debe omitirse. `extra` indica formularios adicionales mostrados, `min_num` y `max_num` configuran límites, y `validate_min`/`validate_max` activan su comprobación.
+
+Los formularios extra completamente vacíos pueden ignorarse. Para guardar participantes relacionados con una reserva, primero valida tanto la reserva como el formset y después guarda las instancias dentro de una transacción. ModelFormSet trabaja con un conjunto de registros e InlineFormSet con objetos relacionados mediante una ForeignKey.
+
+### Práctica
+
+Comprueba que un evento pasado no aparece y que enviar manualmente su pk tampoco es válido. Como ampliación, crea un formset de participantes y prueba cero, uno y seis participantes. Si añades filas con JavaScript, actualiza TOTAL_FORMS y utiliza el prefijo correcto.
+
+
 ---
 
 [Inicio](README.md) · [Anterior](07-ficheros.md) · [Siguiente](09-cliente-servidor.md)

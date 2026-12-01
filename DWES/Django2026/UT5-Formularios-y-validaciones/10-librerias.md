@@ -68,6 +68,65 @@ python -m pip install -r requirements.txt
 ## Actividad
 Adapta los formularios a Bootstrap 5 y comprueba la presentación de errores.
 
+
+## Fundamentos: evitar duplicación
+
+Un validador compartido debe ubicarse en un módulo importable, por ejemplo validators.py. Una clase base puede centralizar campos y comportamiento común. Una plantilla parcial permite presentar errores de forma uniforme.
+
+```html
+{# _campos.html #}
+{{ formulario.non_field_errors }}
+{% for campo in formulario.hidden_fields %}
+    {{ campo }} {{ campo.errors }}
+{% endfor %}
+{% for campo in formulario.visible_fields %}
+    <div class="mb-3">
+        {{ campo.label_tag }} {{ campo }} {{ campo.errors }}
+        <small>{{ campo.help_text }}</small>
+    </div>
+{% endfor %}
+```
+
+```html
+<form method="post">
+    {% csrf_token %}
+    {% include "_campos.html" %}
+    <button>Guardar</button>
+</form>
+```
+
+### Complementario: clase base para presentación
+
+```python
+class BootstrapModelForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for campo in self.fields.values():
+            widget = campo.widget
+            if isinstance(widget, forms.HiddenInput):
+                continue
+            if isinstance(widget, (forms.CheckboxInput, forms.RadioSelect,
+                                   forms.CheckboxSelectMultiple)):
+                continue  # requieren tratamiento específico
+            clase = "form-select" if isinstance(widget, forms.Select) else "form-control"
+            widget.attrs["class"] = (widget.attrs.get("class", "") + " " + clase).strip()
+```
+
+Una clase EventoForm puede heredar de BootstrapModelForm y conservar su Meta. Esta solución es deliberadamente básica; crispy-forms proporciona plantillas más completas para diferentes widgets y errores.
+
+### Crispy Forms: comprobación paso a paso
+
+Activa el entorno virtual antes de instalar. Comprueba que ambas aplicaciones están registradas, que Bootstrap CSS se carga y que la plantilla incluye `{% load crispy_forms_tags %}`. El filtro crispy renderiza los campos; el tag crispy permite utilizar FormHelper. Si el helper genera su propia etiqueta form, no lo anides dentro de otro formulario. Con `form_tag=False`, mantén el formulario externo y su token CSRF.
+
+### Ampliación: elegir dependencias
+
+Django Filter resulta útil para listados filtrables; widget-tweaks para modificar atributos desde plantillas; Select2 para selectores con búsqueda; HTMX para solicitar fragmentos HTML sin recargar toda la página. No son requisitos para validar datos. Evalúa compatibilidad con la versión instalada de Django, documentación y mantenimiento antes de añadirlas. Registra dependencias y verifica la instalación en un entorno limpio.
+
+### Actividad
+
+Aplica crispy al formulario de eventos y al de inscripción. Provoca errores y comprueba que aparecen junto a sus campos. Como ampliación, organiza fecha, precio y plazas en una fila adaptable con FormHelper y compara con la plantilla manual.
+
+
 ---
 
 [Inicio](README.md) · [Anterior](09-cliente-servidor.md) · [Siguiente](11-practica-final.md)

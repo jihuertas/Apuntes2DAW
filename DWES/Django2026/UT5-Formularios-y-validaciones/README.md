@@ -48,3 +48,18 @@ Cada bloque combina explicación, ejemplos de código y actividades. Se recomien
 - [CSRF](https://docs.djangoproject.com/en/stable/howto/csrf/)
 - [Archivos](https://docs.djangoproject.com/en/stable/topics/http/file-uploads/)
 - [Crispy Forms](https://django-crispy-forms.readthedocs.io/)
+
+## Temporalización: 15 horas
+
+| Semana | Sesión | Horas | Contenidos |
+|---|---|---:|---|
+| 1 | 1 | 2 | HTML, GET/POST, procesamiento e introducción a Form |
+| 1 | 2 | 2 | Form, widgets y validación |
+| 1 | 3 | 3 | Errores, ModelForm, creación y edición |
+| 2 | 4 | 2 | CRUD, CSRF y validación cliente-servidor |
+| 2 | 5 | 2 | Archivos e introducción a formularios dinámicos |
+| 2 | 6 | 3 | Formularios dinámicos, reutilización, crispy y práctica |
+| 3 | 7 | 1 | Consolidación y repaso |
+| | Total | 15 | |
+
+Los apartados fundamentales se trabajan en clase; los complementarios refuerzan conceptos y los de ampliación sirven para consulta autónoma. Las actividades se integran en el mismo proyecto. La planificación no reserva tiempo para un examen.
