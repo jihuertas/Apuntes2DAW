@@ -1,67 +1,140 @@
-# Bloque 01. Formularios HTML, GET y POST
+# Bloque 1. Formularios HTML, GET y POST
 
-[← Índice de la unidad](README.md)
+[Volver al índice](README.md)
 
-## 1.1. Introducción
-Un formulario recoge información del usuario y la envía al servidor. El servidor interpreta los datos, los valida y devuelve una respuesta. Ejemplos: búsquedas, reservas, registro y edición de eventos.
+## **2. Formularios en aplicaciones web**
 
-```mermaid
-flowchart TD
- A[Usuario] --> B[Navegador]
- B --> C[Petición HTTP]
- C --> D[Vista Django]
- D --> E[Validación y procesamiento]
- E --> F[Respuesta HTTP]
+### **2.1. ¿Qué es un formulario?**
+
+Un formulario es un elemento de una página web que permite recoger información introducida por el usuario y enviarla al servidor para su procesamiento.
+
+Algunos ejemplos habituales son los formularios de inicio de sesión, registro de usuarios, búsqueda de productos, reserva de entradas o publicación de comentarios.
+
+### **2.2. Ciclo de funcionamiento de un formulario**
+
+![Ciclo de un formulario. El usuario introduce los datos, el navegador envía una petición HTTP, la vista de Django recupera y valida los datos, se realizan las operaciones con el ORM y la respuesta HTTP muestra el resultado.](imagenes/ciclo-funcionamiento-formulario.webp)
+
+Si los datos no son válidos, el servidor normalmente vuelve a mostrar el formulario indicando los errores que deben corregirse.
+
+### **2.3. Formularios HTML**
+
+En HTML, los formularios se definen mediante la etiqueta `<form>`.
+
 ```
+<form action="/buscar/" method="get">
 
-## 1.2. Formularios HTML
-```html
-<form action="/eventos/buscar/" method="get">
-    <label for="nombre">Nombre del evento</label>
-    <input id="nombre" name="nombre" type="text">
+    <label for="nombre">Nombre del evento:</label>
+
+    <input type="text" id="nombre" name="nombre">
+
     <button type="submit">Buscar</button>
+
 </form>
 ```
-`action` indica el destino; `method`, el método HTTP; `enctype`, la codificación. El atributo `name` identifica el dato enviado; `id` identifica el elemento en el documento. Los campos deshabilitados y las casillas no marcadas normalmente no se envían.
 
-| Elemento | Utilidad |
-|---|---|
-| text, email, password | Texto, correo y contraseña |
-| number, date | Número y fecha |
-| checkbox, radio | Selección múltiple o única |
-| textarea | Texto extenso |
-| select | Lista de opciones |
-| file | Archivo |
+Los principales atributos de un formulario son:
 
-## 1.3. Inscripción
-```html
+| Atributo  | Descripción                                        |
+| --------- | -------------------------------------------------- |
+| `action`  | URL a la que se envían los datos.                  |
+| `method`  | Método HTTP utilizado para enviar los datos.       |
+| `enctype` | Codificación utilizada para enviar la información. |
+
+En los campos del formulario, el atributo `name` es especialmente importante, ya que identifica el dato que recibirá el servidor.
+
+No debemos confundirlo con el atributo `id`, que permite identificar el elemento dentro del documento HTML.
+
+### **2.4. Principales elementos de un formulario**
+
+| Elemento HTML           | Utilidad                         |
+| ----------------------- | -------------------------------- |
+| `input type="text"`     | Introducir texto.                |
+| `input type="number"`   | Introducir números.              |
+| `input type="email"`    | Introducir correos electrónicos. |
+| `input type="password"` | Introducir contraseñas.          |
+| `input type="date"`     | Seleccionar fechas.              |
+| `input type="checkbox"` | Activar o desactivar opciones.   |
+| `input type="radio"`    | Seleccionar una opción.          |
+| `input type="file"`     | Seleccionar archivos.            |
+| `textarea`              | Introducir textos extensos.      |
+| `select`                | Mostrar una lista de opciones.   |
+| `button`                | Enviar el formulario.            |
+
+### **2.5. Ejemplo de formulario de inscripción**
+
+```
 <form method="post">
-    {% csrf_token %}
-    <label>Nombre <input name="nombre" required></label>
-    <label>Correo <input type="email" name="email" required></label>
-    <label>Asistentes <input type="number" name="asistentes" min="1" max="5"></label>
+
+    <label>Nombre:</label>
+    <input type="text" name="nombre" required>
+
+    <label>Correo electrónico:</label>
+    <input type="email" name="email" required>
+
+    <label>Número de asistentes:</label>
+    <input type="number" name="asistentes" min="1" max="5">
+
+    <label>Observaciones:</label>
     <textarea name="observaciones"></textarea>
-    <label><input type="checkbox" name="aceptar" required> Acepto las condiciones</label>
-    <button>Inscribirme</button>
+
+    <label>
+        <input type="checkbox" name="aceptar" required>
+        Acepto las condiciones
+    </label>
+
+    <button type="submit">Inscribirme</button>
+
 </form>
 ```
-## 1.4. GET y POST
-GET incorpora parámetros a la URL: `/eventos/buscar/?nombre=Navidad&precio=10`. Es adecuado para consultas, filtros, ordenación y paginación. POST envía los datos en el cuerpo de la petición y se utiliza para crear, editar, eliminar o subir archivos.
-
-| Característica | GET | POST |
-|---|---|---|
-| Datos | URL | Cuerpo |
-| Uso | Consulta | Modificación |
-| URL compartible | Sí | No directamente |
-| Archivos en formularios | No | Sí |
-| CSRF en Django | No | Sí |
-
-> [!IMPORTANT]
-> POST no cifra los datos. Utiliza HTTPS. GET no debe modificar el estado de la aplicación.
-
-## Actividad
-Clasifica como GET o POST: buscar eventos, registrar usuarios, filtrar por precio, modificar eventos, subir fotografías, eliminar inscripciones, ordenar por fecha y reservar plazas.
 
 ---
 
-[Índice](README.md) | [Siguiente →](02-procesamiento-formularios.md)
+## **3. Métodos GET y POST**
+
+El protocolo HTTP define diferentes métodos para realizar peticiones al servidor. En los formularios HTML utilizaremos principalmente GET y POST.
+
+### **3.1. Método GET**
+
+El método GET envía los datos como parámetros de la URL.
+
+Por ejemplo, si realizamos una búsqueda de eventos que contengan la palabra Navidad:
+
+```
+http://localhost:8000/eventos/buscar/?nombre=Navidad
+```
+
+Si enviamos varios parámetros:
+
+```
+/eventos/buscar/?nombre=Navidad&precio=10
+```
+
+GET se utiliza principalmente para consultar información, realizar búsquedas, aplicar filtros, ordenar resultados o paginar listados.
+
+Una de sus ventajas es que podemos guardar o compartir la URL junto con los parámetros de búsqueda.
+
+### **3.2. Método POST**
+
+El método POST envía los datos en el cuerpo de la petición HTTP, en lugar de incluirlos en la URL.
+
+Se utiliza principalmente para realizar operaciones que modifican el estado de la aplicación, como crear registros, modificar información, realizar inscripciones o subir archivos.
+
+### **3.3. Diferencias entre GET y POST**
+
+| Característica                             | GET                   | POST                  |
+| ------------------------------------------ | --------------------- | --------------------- |
+| Ubicación de los datos                     | URL                   | Cuerpo de la petición |
+| Uso habitual                               | Consultar             | Crear o modificar     |
+| Parámetros visibles en URL                 | Sí                    | No                    |
+| Permite compartir la búsqueda mediante URL | Sí                    | No directamente       |
+| Subida de archivos mediante formularios    | No                    | Sí                    |
+| Protección CSRF en Django                  | No requerida para GET | Requerida             |
+| Modificación de datos                      | No debería            | Sí                    |
+
+**Importante:** utilizar POST no significa que los datos estén cifrados. Para proteger la información durante su transmisión debemos utilizar HTTPS.
+
+Tampoco debemos utilizar GET para eliminar o modificar información de la base de datos.
+
+---
+
+[Volver al índice](README.md) · [Siguiente bloque](02-procesamiento-formularios-django.md)

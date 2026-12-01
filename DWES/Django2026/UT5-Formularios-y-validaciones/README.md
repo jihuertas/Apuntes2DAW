@@ -1,43 +1,64 @@
-# UT5. Formularios y validaciones en Django
+# **UT5. Formularios y validaciones en Django**
 
-**DWES · 2.º DAW**
+**Módulo:** Desarrollo Web en Entorno Servidor (DWES)\
+**Curso:** 2.º de Desarrollo de Aplicaciones Web (DAW)
 
-En UT4 trabajamos con modelos, migraciones y ORM. Ahora permitiremos que los usuarios introduzcan, modifiquen y envíen información mediante formularios. Aprenderemos a recuperar, validar y almacenar datos de forma segura, conservando el proyecto Navidad en la ciudad como hilo conductor.
+## **1. Introducción**
 
-## Objetivos
+En la unidad anterior hemos aprendido a trabajar con la persistencia de datos en Django, utilizando modelos, migraciones y el ORM para realizar operaciones sobre una base de datos.
 
-Crear formularios HTML, distinguir GET y POST, utilizar Form y ModelForm, personalizar widgets, validar datos, presentar errores, aplicar CSRF, almacenar archivos, generar formularios dinámicos y reutilizar código y librerías externas.
+Hasta ahora, gran parte de la información que hemos almacenado se ha introducido mediante el panel de administración de Django, la consola interactiva o directamente desde el código de nuestras aplicaciones.
 
-## Índice
+En esta unidad vamos a permitir que sean los propios usuarios quienes introduzcan, modifiquen y envíen información a nuestras aplicaciones web mediante formularios.
 
-1. [Formularios HTML, GET y POST](01-formularios-html-get-post.md)
-2. [Procesamiento de formularios en Django](02-procesamiento-formularios.md)
-3. [Formularios en Django: clase Form](03-formularios-django-form.md)
-4. [Tipos de campos y widgets](04-campos-y-widgets.md)
-5. [Validación de formularios](05-validacion-de-formularios.md)
-6. [Gestión y presentación de errores](06-gestion-de-errores.md)
-7. [Formularios asociados a modelos: ModelForm](07-modelform.md)
-8. [Procesamiento y almacenamiento de información](08-procesamiento-y-persistencia.md)
-9. [Protección CSRF](09-proteccion-csrf.md)
-10. [Carga y tratamiento de ficheros](10-carga-y-tratamiento-de-ficheros.md)
-11. [Generación dinámica de formularios](11-formularios-dinamicos.md)
-12. [Validación en cliente y servidor](12-validacion-cliente-servidor.md)
-13. [Utilización y reutilización de código](13-reutilizacion-de-codigo.md)
-14. [Incorporación de librerías de terceros](14-librerias-de-terceros.md)
-15. [Práctica integradora: Navidad en la ciudad](15-practica-integradora.md)
-16. [Resumen y repaso](16-resumen-y-repaso.md)
+Aprenderemos a recuperar esta información, comprobar que es correcta, mostrar mensajes de error y almacenarla de forma segura en la base de datos.
 
-## Temporalización orientativa: 15 horas
+### **1.1. Objetivos de aprendizaje**
 
-| Sesión | Bloques | Horas |
-|---|---|---:|
-| 1 | 01–02 | 2 |
-| 2 | 03–04 | 2 |
-| 3 | 05–06 | 3 |
-| 4 | 07–09 | 2 |
-| 5 | 10–12 | 2 |
-| 6 | 13–15 | 3 |
-| 7 | 15–16 | 1 |
-| | Total | 15 |
+Al finalizar esta unidad, seremos capaces de:
 
-La práctica se desarrolla progresivamente. Formsets, miniaturas y FormHelper son ampliaciones. El modelo Evento es ilustrativo: adapta sus campos a UT4. Los fragmentos no constituyen un proyecto autónomo; deben integrarse con sus importaciones, rutas, permisos y plantillas correspondientes.
+- Crear formularios HTML y procesarlos desde Django.
+- Comprender las diferencias entre los métodos GET y POST.
+- Utilizar las clases `Form` y `ModelForm`.
+- Personalizar los campos y la apariencia de los formularios.
+- Implementar diferentes mecanismos de validación.
+- Gestionar y presentar errores al usuario.
+- Proteger los formularios frente a ataques CSRF.
+- Procesar y almacenar información y archivos.
+- Generar formularios dinámicamente.
+- Incorporar librerías de terceros para ampliar la funcionalidad de Django.
+
+### **1.2. Organización de la unidad**
+
+Utilizaremos como hilo conductor una ampliación del proyecto **Navidad en la ciudad**, incorporando funcionalidades que permitan gestionar eventos, realizar inscripciones, buscar actividades y subir imágenes.
+
+De esta forma, aprovecharemos los conocimientos adquiridos en la unidad anterior sobre modelos y ORM.
+
+| Bloque | Contenidos                                        |
+| ------ | ------------------------------------------------- |
+| 1 | [Formularios HTML, GET y POST](01-formularios-html-get-post.md) |
+| 2 | [Procesamiento de formularios en Django](02-procesamiento-formularios-django.md) |
+| 3 | [Clase Form, campos y widgets](03-form-campos-widgets.md) |
+| 4 | [Validación de datos y gestión de errores](04-validacion-y-errores.md) |
+| 5 | [Formularios asociados a modelos: ModelForm](05-modelform.md) |
+| 6 | [Creación, modificación y eliminación de registros](06-operaciones-crud.md) |
+| 7 | [Carga y tratamiento de ficheros](07-carga-de-ficheros.md) |
+| 8 | [Formularios dinámicos](08-formularios-dinamicos.md) |
+| 9 | [Validación en cliente y servidor](09-validacion-cliente-servidor.md) |
+| 10 | [Librerías y componentes de terceros](10-librerias-y-componentes.md) |
+| 11 | [Práctica Final](11-practica-final.md) |
+
+## **1.3. Documentación de referencia**
+
+- [Documentación oficial de Django: Working with forms](https://docs.djangoproject.com/en/stable/topics/forms/?utm_source=chatgpt.com)
+- [Campos de formularios](https://docs.djangoproject.com/en/stable/ref/forms/fields/?utm_source=chatgpt.com)
+- [Widgets](https://docs.djangoproject.com/en/stable/ref/forms/widgets/?utm_source=chatgpt.com)
+- [Validación de formularios](https://docs.djangoproject.com/en/stable/ref/forms/validation/?utm_source=chatgpt.com)
+- [ModelForm](https://docs.djangoproject.com/en/stable/topics/forms/modelforms/?utm_source=chatgpt.com)
+- [Formsets](https://docs.djangoproject.com/en/stable/topics/forms/formsets/?utm_source=chatgpt.com)
+- [Protección CSRF](https://docs.djangoproject.com/en/stable/howto/csrf/?utm_source=chatgpt.com)
+- [Subida de archivos](https://docs.djangoproject.com/en/stable/topics/http/file-uploads/?utm_source=chatgpt.com)
+- [Django Crispy Forms](https://django-crispy-forms.readthedocs.io/?utm_source=chatgpt.com)
+- [Pillow](https://pillow.readthedocs.io/?utm_source=chatgpt.com)
+
+
