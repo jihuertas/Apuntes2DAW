@@ -48,7 +48,62 @@ De esta forma, aprovecharemos los conocimientos adquiridos en la unidad anterior
 | 10 | [Librerías y componentes de terceros](10-librerias-y-componentes.md) |
 | 11 | [Práctica Final](11-practica-final.md) |
 
-## **1.3. Documentación de referencia**
+## **1.3. Proyecto para esta unidad**
+```mermaid
+erDiagram
+    Lugar ||--o{ Actividad : acoge
+    Organizador }o--o{ Actividad : organiza
+    Actividad ||--o| FichaActividad : tiene
+    Actividad ||--o{ Inscripcion : recibe
+
+    Lugar {
+        int id PK
+        string nombre UK
+        string direccion
+        int aforo
+    }
+    Organizador {
+        int id PK
+        string nombre UK
+        string email
+        boolean activo
+    }
+    Actividad {
+        int id PK
+        string nombre UK
+        date fecha
+        decimal precio
+        boolean cancelada
+        int lugar_id FK
+        string categoria
+        int plazas
+        string imagen
+    }
+    FichaActividad {
+        int id PK
+        int actividad_id FK,UK
+        text descripcion
+        int edad_minima
+        boolean requiere_inscripcion
+    }
+    Inscripcion {
+        int id PK
+        int actividad_id FK
+        string nombre
+        string email
+        int asistentes
+        text observaciones
+    }
+```
+
+| Relación | Cardinalidad |
+| --- | --- |
+| Lugar–Actividad | Una actividad se celebra en un único lugar. Un lugar puede acoger de cero a muchas actividades. |
+| Organizador–Actividad | Una actividad puede tener varios organizadores y cada organizador puede participar en varias actividades. |
+| Actividad–FichaActividad | Una actividad puede tener cero o una ficha. Cada ficha pertenece a una única actividad. |
+| Actividad–Inscripción | Una actividad puede recibir de cero a muchas inscripciones. Cada inscripción corresponde a una única actividad. |
+
+## **1.4. Documentación de referencia**
 
 - [Documentación oficial de Django: Working with forms](https://docs.djangoproject.com/en/stable/topics/forms/?utm_source=chatgpt.com)
 - [Campos de formularios](https://docs.djangoproject.com/en/stable/ref/forms/fields/?utm_source=chatgpt.com)
